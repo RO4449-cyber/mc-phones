@@ -57,66 +57,102 @@ public final class Ui {
     }
 
     public static void round(GuiGraphics g, float x0, float y0, float x1, float y1, float r, int color) {
-        int k = scale();
-        int ax = Math.round(x0 * k);
-        int ay = Math.round(y0 * k);
-        int bx = Math.round(x1 * k);
-        int by = Math.round(y1 * k);
-        if (bx > ax && by > ay) {
-            int rr = Math.min(Math.round(r * k), Math.min((bx - ax) / 2, (by - ay) / 2));
-            g.pose().pushMatrix();
-            g.pose().scale(1.0F / k, 1.0F / k);
-            if (by - rr > ay + rr) {
-                g.fill(ax, ay + rr, bx, by - rr, color);
+        int ax = Math.round(x0);
+        int ay = Math.round(y0);
+        int bx = Math.round(x1);
+        int by = Math.round(y1);
+        if (bx <= ax || by <= ay) {
+            return;
+        }
+        int rr = Math.min(Math.round(r), Math.min((bx - ax) / 2, (by - ay) / 2));
+        if (rr <= 0) {
+            g.fill(ax, ay, bx, by, color);
+            return;
+        }
+        if (by - rr > ay + rr) {
+            g.fill(ax, ay + rr, bx, by - rr, color);
+        }
+        int steps = Math.min(rr, 4);
+        int prev = 0;
+        for (int s = 1; s <= steps; s++) {
+            int next = s == steps ? rr : (rr * s) / steps;
+            if (next <= prev) {
+                continue;
             }
-
-            for (int i = 0; i < rr; i++) {
-                int in = inset(rr, i);
-                g.fill(ax + in, ay + i, bx - in, ay + i + 1, color);
-                g.fill(ax + in, by - i - 1, bx - in, by - i, color);
+            int mid = (prev + next) / 2;
+            int in = inset(rr, mid);
+            if (bx - in > ax + in) {
+                g.fill(ax + in, ay + prev, bx - in, ay + next, color);
+                g.fill(ax + in, by - next, bx - in, by - prev, color);
             }
-            g.pose().popMatrix();
+            prev = next;
         }
     }
 
     public static void roundGradient(GuiGraphics g, float x0, float y0, float x1, float y1, float r, int top, int bottom) {
-        int k = scale();
-        int ax = Math.round(x0 * k);
-        int ay = Math.round(y0 * k);
-        int bx = Math.round(x1 * k);
-        int by = Math.round(y1 * k);
+        int ax = Math.round(x0);
+        int ay = Math.round(y0);
+        int bx = Math.round(x1);
+        int by = Math.round(y1);
         int h = by - ay;
-        if (bx > ax && h > 0) {
-            int rr = Math.min(Math.round(r * k), Math.min((bx - ax) / 2, h / 2));
-            g.pose().pushMatrix();
-            g.pose().scale(1.0F / k, 1.0F / k);
-            for (int row = 0; row < h; row++) {
-                int in = row < rr ? inset(rr, row) : (row >= h - rr ? inset(rr, h - 1 - row) : 0);
-                g.fill(ax + in, ay + row, bx - in, ay + row + 1, mix(top, bottom, (row + 0.5F) / h));
+        if (bx <= ax || h <= 0) {
+            return;
+        }
+        int rr = Math.min(Math.round(r), Math.min((bx - ax) / 2, h / 2));
+        if (rr <= 0) {
+            g.fillGradient(ax, ay, bx, by, top, bottom);
+            return;
+        }
+        if (by - rr > ay + rr) {
+            float t0 = (float)rr / h;
+            float t1 = (float)(h - rr) / h;
+            g.fillGradient(ax, ay + rr, bx, by - rr, mix(top, bottom, t0), mix(top, bottom, t1));
+        }
+        int steps = Math.min(rr, 3);
+        int prev = 0;
+        for (int s = 1; s <= steps; s++) {
+            int next = s == steps ? rr : (rr * s) / steps;
+            if (next <= prev) {
+                continue;
             }
-            g.pose().popMatrix();
+            int mid = (prev + next) / 2;
+            int in = inset(rr, mid);
+            if (bx - in > ax + in) {
+                int topCol = mix(top, bottom, (mid + 0.5F) / h);
+                int botCol = mix(top, bottom, (h - 1 - mid + 0.5F) / h);
+                g.fill(ax + in, ay + prev, bx - in, ay + next, topCol);
+                g.fill(ax + in, by - next, bx - in, by - prev, botCol);
+            }
+            prev = next;
         }
     }
 
     public static void corners(GuiGraphics g, float x0, float y0, float x1, float y1, float r, int color) {
-        int k = scale();
-        int ax = Math.round(x0 * k);
-        int ay = Math.round(y0 * k);
-        int bx = Math.round(x1 * k);
-        int by = Math.round(y1 * k);
-        int rr = Math.min(Math.round(r * k), Math.min((bx - ax) / 2, (by - ay) / 2));
-        g.pose().pushMatrix();
-        g.pose().scale(1.0F / k, 1.0F / k);
-        for (int i = 0; i < rr; i++) {
-            int in = inset(rr, i);
-            if (in > 0) {
-                g.fill(ax, ay + i, ax + in, ay + i + 1, color);
-                g.fill(bx - in, ay + i, bx, ay + i + 1, color);
-                g.fill(ax, by - i - 1, ax + in, by - i, color);
-                g.fill(bx - in, by - i - 1, bx, by - i, color);
-            }
+        int ax = Math.round(x0);
+        int ay = Math.round(y0);
+        int bx = Math.round(x1);
+        int by = Math.round(y1);
+        int rr = Math.min(Math.round(r), Math.min((bx - ax) / 2, (by - ay) / 2));
+        if (rr <= 0) {
+            return;
         }
-        g.pose().popMatrix();
+        int steps = Math.min(rr, 4);
+        int prev = 0;
+        for (int s = 1; s <= steps; s++) {
+            int next = s == steps ? rr : (rr * s) / steps;
+            if (next <= prev) {
+                continue;
+            }
+            int mid = (prev + next) / 2;
+            int in = inset(rr, mid);
+            if (in > 0) {
+                g.fill(ax, ay + prev, ax + in, ay + next, color);
+                g.fill(bx - in, ay + prev, bx, ay + next, color);
+                g.fill(ax, by - next, ax + in, by - prev, color);
+                g.fill(bx - in, by - next, bx, by - prev, color);
+            }
+            prev = next;
+        }
     }
 
     public static void circle(GuiGraphics g, float cx, float cy, float r, int color) {
@@ -124,29 +160,35 @@ public final class Ui {
     }
 
     public static void ring(GuiGraphics g, float cx, float cy, float outer, float inner, int color) {
-        int k = scale();
-        float ox = cx * k;
-        float oy = cy * k;
-        float ro = outer * k;
-        float ri = inner * k;
-        int top = Math.round(oy - ro);
-        int bottom = Math.round(oy + ro);
-        g.pose().pushMatrix();
-        g.pose().scale(1.0F / k, 1.0F / k);
-        for (int row = top; row < bottom; row++) {
-            float dy = row + 0.5F - oy;
-            float wo = (float)Math.sqrt(Math.max(0.0F, ro * ro - dy * dy));
-            float wi = Math.abs(dy) < ri ? (float)Math.sqrt(ri * ri - dy * dy) : 0.0F;
-            int l0 = Math.round(ox - wo);
-            int r0 = Math.round(ox + wo);
+        int top = Math.round(cy - outer);
+        int bottom = Math.round(cy + outer);
+        int h = bottom - top;
+        if (h <= 0) {
+            return;
+        }
+        int step = Math.max(1, h / 10);
+        for (int row = top; row < bottom; row += step) {
+            int rowEnd = Math.min(bottom, row + step);
+            float dy = (row + rowEnd) * 0.5F - cy;
+            float wo = (float)Math.sqrt(Math.max(0.0F, outer * outer - dy * dy));
+            float wi = Math.abs(dy) < inner ? (float)Math.sqrt(inner * inner - dy * dy) : 0.0F;
+            int l0 = Math.round(cx - wo);
+            int r0 = Math.round(cx + wo);
             if (wi <= 0.0F) {
-                g.fill(l0, row, r0, row + 1, color);
+                if (r0 > l0) {
+                    g.fill(l0, row, r0, rowEnd, color);
+                }
             } else {
-                g.fill(l0, row, Math.round(ox - wi), row + 1, color);
-                g.fill(Math.round(ox + wi), row, r0, row + 1, color);
+                int li = Math.round(cx - wi);
+                int ri = Math.round(cx + wi);
+                if (li > l0) {
+                    g.fill(l0, row, li, rowEnd, color);
+                }
+                if (r0 > ri) {
+                    g.fill(ri, row, r0, rowEnd, color);
+                }
             }
         }
-        g.pose().popMatrix();
     }
 
     public static int mix(int a, int b, float t) {
@@ -394,38 +436,38 @@ public final class Ui {
     }
 
     public static void outline(GuiGraphics g, float x0, float y0, float x1, float y1, float r, float t, int color) {
-        int k = scale();
-        int ax = Math.round(x0 * k);
-        int ay = Math.round(y0 * k);
-        int bx = Math.round(x1 * k);
-        int by = Math.round(y1 * k);
+        int ax = Math.round(x0);
+        int ay = Math.round(y0);
+        int bx = Math.round(x1);
+        int by = Math.round(y1);
         int h = by - ay;
-        if (bx > ax && h > 0) {
-            int tt = Math.max(1, Math.round(t * k));
-            int rr = Math.min(Math.round(r * k), Math.min((bx - ax) / 2, h / 2));
-            int ri = Math.max(0, rr - tt);
-            int ih = h - 2 * tt;
-            g.pose().pushMatrix();
-            g.pose().scale(1.0F / k, 1.0F / k);
-            for (int row = 0; row < h; row++) {
-                int outer = row < rr ? inset(rr, row) : (row >= h - rr ? inset(rr, h - 1 - row) : 0);
-                if (row >= tt && row < h - tt) {
-                    int irow = row - tt;
-                    int inner = irow < ri ? inset(ri, irow) : (irow >= ih - ri ? inset(ri, ih - 1 - irow) : 0);
-                    int left = ax + tt + inner;
-                    int right = bx - tt - inner;
-                    if (left > ax + outer) {
-                        g.fill(ax + outer, ay + row, left, ay + row + 1, color);
-                    }
-
-                    if (bx - outer > right) {
-                        g.fill(right, ay + row, bx - outer, ay + row + 1, color);
-                    }
-                } else {
-                    g.fill(ax + outer, ay + row, bx - outer, ay + row + 1, color);
-                }
+        if (bx <= ax || h <= 0) {
+            return;
+        }
+        int tt = Math.max(1, Math.round(t));
+        int rr = Math.min(Math.round(r), Math.min((bx - ax) / 2, h / 2));
+        // Top & bottom straight edges
+        g.fill(ax + rr, ay, bx - rr, ay + tt, color);
+        g.fill(ax + rr, by - tt, bx - rr, by, color);
+        // Left & right straight edges
+        if (by - rr > ay + rr) {
+            g.fill(ax, ay + rr, ax + tt, by - rr, color);
+            g.fill(bx - tt, ay + rr, bx, by - rr, color);
+        }
+        // Coarse corner arcs (at most 3 steps)
+        if (rr > 0) {
+            int steps = Math.min(rr, 3);
+            int prev = 0;
+            for (int s = 1; s <= steps; s++) {
+                int next = s == steps ? rr : (rr * s) / steps;
+                if (next <= prev) continue;
+                int in = inset(rr, (prev + next) / 2);
+                g.fill(ax + in, ay + prev, ax + in + tt, ay + next, color);
+                g.fill(bx - in - tt, ay + prev, bx - in, ay + next, color);
+                g.fill(ax + in, by - next, ax + in + tt, by - prev, color);
+                g.fill(bx - in - tt, by - next, bx - in, by - prev, color);
+                prev = next;
             }
-            g.pose().popMatrix();
         }
     }
 
@@ -450,11 +492,11 @@ public final class Ui {
     }
 
     public static void glow(GuiGraphics g, float cx, float cy, float r, float spread, int color) {
-        int steps = 6;
+        int steps = 3;
 
         for (int i = steps; i >= 1; i--) {
             float t = (float)i / steps;
-            circle(g, cx, cy, r + spread * t, alpha(color, (1.0F - t) * 0.5F + 0.08F));
+            circle(g, cx, cy, r + spread * t, alpha(color, (1.0F - t) * 0.45F + 0.08F));
         }
     }
 
@@ -483,36 +525,16 @@ public final class Ui {
     }
 
     private static void disc(GuiGraphics g, Identifier texture, float cx, float cy, float r, float corner, float[]... layers) {
-        int k = scale();
-        float ox = cx * k;
-        float oy = cy * k;
-        float rr = r * k;
-        float cc = Math.min(rr, corner * k);
-        float left = ox - rr;
-        float top = oy - rr;
-        int first = Math.round(top);
-        int last = Math.round(oy + rr);
-        g.pose().pushMatrix();
-        g.pose().scale(1.0F / k, 1.0F / k);
-
-        for (float[] uv : layers) {
-            for (int row = first; row < last; row++) {
-                float edge = Math.min(row + 0.5F - top, oy + rr - row - 0.5F);
-                float dy = cc - edge;
-                float half = dy > 0.0F ? rr - cc + (float)Math.sqrt(Math.max(0.0F, cc * cc - dy * dy)) : rr;
-                int x0 = Math.round(ox - half);
-                int x1 = Math.round(ox + half);
-                if (x1 > x0) {
-                    float ua = uv[0] + (x0 - left) / (2.0F * rr) * (uv[2] - uv[0]);
-                    float ub = uv[0] + (x1 - left) / (2.0F * rr) * (uv[2] - uv[0]);
-                    float va = uv[1] + (row - top) / (2.0F * rr) * (uv[3] - uv[1]);
-                    float vb = uv[1] + (row + 1 - top) / (2.0F * rr) * (uv[3] - uv[1]);
-                    g.blit(texture, x0, row, x1, row + 1, ua, ub, va, vb);
-                }
-            }
+        int x0 = Math.round(cx - r);
+        int y0 = Math.round(cy - r);
+        int x1 = Math.round(cx + r);
+        int y1 = Math.round(cy + r);
+        if (x1 <= x0 || y1 <= y0) {
+            return;
         }
-
-        g.pose().popMatrix();
+        for (float[] uv : layers) {
+            g.blit(texture, x0, y0, x1, y1, uv[0], uv[2], uv[1], uv[3]);
+        }
     }
 
     public static void picture(GuiGraphics g, Pictures.Slot picture, float x0, float y0, float x1, float y1, float r) {
@@ -532,11 +554,10 @@ public final class Ui {
     }
 
     private static void rounded(GuiGraphics g, Identifier texture, int tw, int th, float x0, float y0, float x1, float y1, float r, boolean flip) {
-        int k = scale();
-        int ax = Math.round(x0 * k);
-        int ay = Math.round(y0 * k);
-        int bx = Math.round(x1 * k);
-        int by = Math.round(y1 * k);
+        int ax = Math.round(x0);
+        int ay = Math.round(y0);
+        int bx = Math.round(x1);
+        int by = Math.round(y1);
         int w = bx - ax;
         int h = by - ay;
         if (w > 0 && h > 0) {
@@ -544,21 +565,7 @@ public final class Ui {
             if (flip) {
                 uv = new float[]{uv[0], 1.0F - uv[1], uv[2], 1.0F - uv[3]};
             }
-
-            int rr = Math.min(Math.round(r * k), Math.min(w / 2, h / 2));
-            g.pose().pushMatrix();
-            g.pose().scale(1.0F / k, 1.0F / k);
-
-            for (int row = 0; row < h; row++) {
-                int in = row < rr ? inset(rr, row) : (row >= h - rr ? inset(rr, h - 1 - row) : 0);
-                float ua = uv[0] + (uv[2] - uv[0]) * in / w;
-                float ub = uv[0] + (uv[2] - uv[0]) * (w - in) / w;
-                float va = uv[1] + (uv[3] - uv[1]) * row / h;
-                float vb = uv[1] + (uv[3] - uv[1]) * (row + 1) / h;
-                g.blit(texture, ax + in, ay + row, bx - in, ay + row + 1, ua, ub, va, vb);
-            }
-
-            g.pose().popMatrix();
+            g.blit(texture, ax, ay, bx, by, uv[0], uv[2], uv[1], uv[3]);
         }
     }
 
