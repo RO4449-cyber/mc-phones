@@ -25,6 +25,8 @@ A full in-game smartphone for Minecraft multiplayer servers: call friends, text,
 ## Installation & Server Setup
 
 ### 1. Server Setup
+
+#### Option A: Fabric Server (`1.21.11+`)
 1. Download `isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
 2. Put the JAR into your Fabric server's `mods/` folder along with **Fabric API**.
 3. *(Optional, recommended for real voice calls)* Install **Simple Voice Chat** or **Plasmo Voice** on the server and make sure its UDP voice port is open/forwarded.
@@ -34,6 +36,20 @@ A full in-game smartphone for Minecraft multiplayer servers: call friends, text,
    /phone admin add <YourPlayerName>
    ```
    Or edit `config/isaacphone-server.json` and add your username or UUID to `"admins"`.
+
+#### Option B: Paper Server (`1.21.11+`)
+1. Download `isaacphone-paper-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
+2. Put the JAR into your Paper server's `plugins/` folder.
+3. *(Optional, recommended for real voice calls)* Install the **Simple Voice Chat** Paper plugin (`>=2.5.0`) and make sure its UDP voice port is open.
+4. Start the server once — this generates `plugins/IsaacPhone/config.yml`.
+5. Choose whether players must carry a Phone item in `plugins/IsaacPhone/config.yml`:
+   ```yaml
+   # true = players must craft or receive a Phone item (/phone give <player>)
+   # false = anyone can press Up Arrow to open the phone without an item
+   requirePhoneItem: true
+   ```
+   Run `/phone reload` after changing the config, or toggle `requirePhoneItem` live inside the in-game Admin App.
+6. *(Note)* Players still need the **Fabric client mod** (`isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar`) installed to render the phone UI. The Paper Phone item automatically displays the custom Isaac Phone texture on the Fabric client.
 
 ### 2. Client Setup
 1. Install **Fabric Loader** and **Fabric API** for Minecraft `1.21.11+`.

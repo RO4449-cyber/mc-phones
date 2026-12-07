@@ -61,11 +61,7 @@ public final class Net {
         BiConsumer<T, ServerPlayer> handler,
         boolean large
     ) {
-        if (large) {
-            PayloadTypeRegistry.playC2S().registerLarge(type, codec, LARGE);
-        } else {
-            PayloadTypeRegistry.playC2S().register(type, codec);
-        }
+        PayloadTypeRegistry.playC2S().register(type, codec);
         ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> {
             ServerPlayer player = context.player();
             context.server().execute(() -> handler.accept(payload, player));
@@ -77,11 +73,7 @@ public final class Net {
         StreamCodec<FriendlyByteBuf, T> codec,
         boolean large
     ) {
-        if (large) {
-            PayloadTypeRegistry.playS2C().registerLarge(type, codec, LARGE);
-        } else {
-            PayloadTypeRegistry.playS2C().register(type, codec);
-        }
+        PayloadTypeRegistry.playS2C().register(type, codec);
     }
 
     public static void toServer(CustomPacketPayload message) {

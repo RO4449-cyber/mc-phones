@@ -1,0 +1,63 @@
+# Isaac Phone — Paper 1.21.11+ Server Configuration
+
+# Whether players need a Phone item in their inventory to call, text, and receive notifications.
+# Set to false to let everyone open the phone with the Up Arrow key without needing an item!
+requirePhoneItem: true
+
+# List online players and their numbers in everyone's contacts automatically.
+onlinePlayerList: false
+
+# How long a call rings before it counts as missed (5 - 120 seconds)
+ringSeconds: 30
+
+# How many messages each conversation keeps (20 - 2000)
+messagesPerChat: 200
+
+# Print every text message to the server console
+logMessages: false
+
+# Service numbers written as number|duty|name (duty matches scoreboard tag or team name)
+services:
+  - "911|police|Police"
+  - "112|medic|Medic"
+
+# Most people that can be on one group call (2 - 16)
+maxCallSize: 8
+
+# Room mic range in blocks (2 - 32)
+roomMicRange: 6
+
+# Voicemail settings
+voicemailSeconds: 30
+voicemailsPerPlayer: 10
+
+# Group chat and voice note limits
+maxGroupSize: 10
+voiceMessageSeconds: 30
+
+# Let players share their location in chat
+shareLocation: true
+
+# Anti-spam settings
+messageBurst: 5
+messagesPerMinute: 80
+blockLinks: false
+bannedWords: []
+
+# Pink Bird social feed and image upload settings
+pinkBird: true
+allowImages: true
+maxImageKB: 96
+postsKept: 300
+uploadsPerHour: 20
+
+# Video calls
+allowVideo: true
+videoFps: 6
+videoFrameKB: 12
+
+# In-phone mini-games
+allowGames: true
+
+# Players allowed to open the in-game Admin App (usernames or UUIDs)
+admins: []

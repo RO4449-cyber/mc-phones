@@ -2,7 +2,10 @@ package com.isacc.phone.client;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 
 public final class ClientEvents {
     public static void register() {
@@ -36,6 +39,17 @@ public final class ClientEvents {
             PhoneClient.reset();
             CallSound.reset();
             Faces.reset();
+        });
+
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            if (world.isClientSide()) {
+                ItemStack stack = player.getItemInHand(hand);
+                if (PhoneClient.isPaperPhone(stack)) {
+                    PhoneClient.open();
+                    return InteractionResult.SUCCESS;
+                }
+            }
+            return InteractionResult.PASS;
         });
     }
 

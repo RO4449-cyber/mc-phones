@@ -1,0 +1,20 @@
+name: IsaacPhone
+version: '1.12.0+1.21.11'
+main: com.isacc.phone.paper.IsaacPhonePlugin
+api-version: '1.21'
+authors: [RowletDev, RO4449]
+description: Server-side Paper 1.21.11+ companion plugin for the Isaac Phone Fabric mod.
+softdepend: [voicechat]
+
+commands:
+  phone:
+    description: Manage Isaac Phone numbers, items, announcements, and admin settings
+    usage: /phone <number|give|lookup|setnumber|reports|mute|unmute|post|photo|announce|admin|reload>
+
+permissions:
+  isaacphone.admin:
+    description: Allows using /phone moderation commands
+    default: op
+  isaacphone.superadmin:
+    description: Allows managing Isaac Phone admins (/phone admin)
+    default: op

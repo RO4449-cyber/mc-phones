@@ -40,9 +40,13 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.Nullable;
 
 public final class PhoneClient {
@@ -131,9 +135,39 @@ public final class PhoneClient {
         }
     }
 
+    public static boolean isPaperPhone(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        CustomData cd = stack.get(DataComponents.CUSTOM_DATA);
+        if (cd == null) {
+            return false;
+        }
+        CompoundTag tag = cd.copyTag();
+        if (tag.contains("isaacphone_phone")) {
+            return true;
+        }
+        CompoundTag bukkit = tag.getCompoundOrEmpty("PublicBukkitValues");
+        return bukkit.contains("isaacphone:phone");
+    }
+
     public static boolean hasPhone() {
         Minecraft mc = Minecraft.getInstance();
-        return !needPhone || mc.player != null && mc.player.getInventory().contains(ModItems.PHONES);
+        if (!needPhone) {
+            return true;
+        }
+        if (mc.player == null) {
+            return false;
+        }
+        if (mc.player.getInventory().contains(ModItems.PHONES)) {
+            return true;
+        }
+        for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+            if (isPaperPhone(mc.player.getInventory().getItem(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void hello(HelloPacket msg) {
