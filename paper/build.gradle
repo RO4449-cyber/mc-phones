@@ -34,5 +34,5 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
-    archiveBaseName = 'isaacphone-paper-1.21.11'
+    archiveBaseName = 'mc-phones-paper-1.21.11'
 }

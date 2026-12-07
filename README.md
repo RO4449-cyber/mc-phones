@@ -1,6 +1,6 @@
-# Isaac Phone — Fabric 1.21.11+
+# MC Phones — Fabric & Paper 1.21.11+
 
-An unofficial **Fabric 1.21.11+** port of **Isaac Phone (v1.12.0)** (originally created for Forge 1.20.1 by RowletDev).
+**MC Phones** is a **Fabric 1.21.11+** mod and **Paper 1.21.11+** server plugin remade and ported by **RO4449**, based on [Isaac Phone (v1.12.0)](https://www.curseforge.com/minecraft/mc-mods/isaac-phone) by **RowletDev** (MIT License).
 
 A full in-game smartphone for Minecraft multiplayer servers: call friends, text, group chat, send photos, jump on video calls, share waypoints/live locations, play mini-games, or post on **Pink Bird** (an in-game social feed for your server). When paired with **Simple Voice Chat** or **Plasmo Voice**, you hear each other's real voices on calls, voicemails, and voice notes.
 
@@ -27,7 +27,7 @@ A full in-game smartphone for Minecraft multiplayer servers: call friends, text,
 ### 1. Server Setup
 
 #### Option A: Fabric Server (`1.21.11+`)
-1. Download `isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
+1. Download `mc-phones-fabric-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
 2. Put the JAR into your Fabric server's `mods/` folder along with **Fabric API**.
 3. *(Optional, recommended for real voice calls)* Install **Simple Voice Chat** or **Plasmo Voice** on the server and make sure its UDP voice port is open/forwarded.
 4. Start the server once — this generates `config/isaacphone-server.json`.
@@ -38,22 +38,22 @@ A full in-game smartphone for Minecraft multiplayer servers: call friends, text,
    Or edit `config/isaacphone-server.json` and add your username or UUID to `"admins"`.
 
 #### Option B: Paper Server (`1.21.11+`)
-1. Download `isaacphone-paper-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
+1. Download `mc-phones-paper-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
 2. Put the JAR into your Paper server's `plugins/` folder.
 3. *(Optional, recommended for real voice calls)* Install the **Simple Voice Chat** Paper plugin (`>=2.5.0`) and make sure its UDP voice port is open.
-4. Start the server once — this generates `plugins/IsaacPhone/config.yml`.
-5. Choose whether players must carry a Phone item in `plugins/IsaacPhone/config.yml`:
+4. Start the server once — this generates `plugins/MCPhones/config.yml`.
+5. Choose whether players must carry a Phone item in `plugins/MCPhones/config.yml`:
    ```yaml
    # true = players must craft or receive a Phone item (/phone give <player>)
    # false = anyone can press Up Arrow to open the phone without an item
    requirePhoneItem: true
    ```
    Run `/phone reload` after changing the config, or toggle `requirePhoneItem` live inside the in-game Admin App.
-6. *(Note)* Players still need the **Fabric client mod** (`isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar`) installed to render the phone UI. The Paper Phone item automatically displays the custom Isaac Phone texture on the Fabric client.
+6. *(Note)* Players still need the **Fabric client mod** (`mc-phones-fabric-1.21.11-1.12.0+1.21.11.jar`) installed to render the phone UI. The Paper Phone item automatically displays the custom MC Phones texture on the Fabric client.
 
 ### 2. Client Setup
 1. Install **Fabric Loader** and **Fabric API** for Minecraft `1.21.11+`.
-2. Put `isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar` into your `.minecraft/mods/` folder.
+2. Put `mc-phones-fabric-1.21.11-1.12.0+1.21.11.jar` into your `.minecraft/mods/` folder.
 3. *(Optional)* Install the matching client version of **Simple Voice Chat** or **Plasmo Voice** if the server uses one.
 
 ---
@@ -143,12 +143,13 @@ A full source audit confirmed **zero background internet connections, telemetry,
 ```bash
 ./gradlew build   # or: gradle build (requires Java 21)
 ```
-The compiled & remapped mod JAR will be output to `build/libs/isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar`.
+The compiled & remapped mod JAR will be output to `build/libs/mc-phones-fabric-1.21.11-1.12.0+1.21.11.jar` (and `paper/build/libs/mc-phones-paper-1.21.11-1.12.0+1.21.11.jar` for Paper).
 
 ---
 
 ## Credits & License
-- Original mod **Isaac Phone** by **RowletDev**.
+- **MC Phones** remake & 1.21.11+ Fabric/Paper port by **RO4449**.
+- Based on **Isaac Phone** by **RowletDev** ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/isaac-phone)).
 - Bundled assets licenses in `META-INF/licenses/`: IBM Plex Sans Thai & Space Grotesk (SIL OFL 1.1), Lucide Icons (ISC).
 - Licensed under the **[MIT License](LICENSE)**.
 

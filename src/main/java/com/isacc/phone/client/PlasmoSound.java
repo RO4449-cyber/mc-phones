@@ -22,7 +22,7 @@ import su.plo.voice.proto.data.audio.source.SourceInfo;
 
 @Addon(
     id = "pv-addon-isaacphone-sound",
-    name = "Isaac Phone",
+    name = "MC Phones",
     version = "1.12.0",
     authors = {"RowletDev"},
     scope = AddonLoaderScope.CLIENT

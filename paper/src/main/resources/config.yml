@@ -1,4 +1,4 @@
-# Isaac Phone — Paper 1.21.11+ Server Configuration
+# MC Phones — Paper 1.21.11+ Server Configuration (by RO4449)
 
 # Whether players need a Phone item in their inventory to call, text, and receive notifications.
 # Set to false to let everyone open the phone with the Up Arrow key without needing an item!

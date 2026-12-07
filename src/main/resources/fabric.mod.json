@@ -2,13 +2,18 @@
   "schemaVersion": 1,
   "id": "isaacphone",
   "version": "${version}",
-  "name": "Isaac Phone",
-  "description": "A phone you can actually use with your friends. Call them, text them, send photos, jump on a video call, or post on Pink Bird, the little social feed for your server. If the server runs Plasmo Voice or Simple Voice Chat, you'll hear each other's real voices on calls.",
+  "name": "MC Phones",
+  "description": "A phone you can actually use with your friends. Call them, text them, send photos, jump on a video call, or post on Pink Bird, the little social feed for your server. Remade & ported to Fabric 1.21.11+ by RO4449 (based on Isaac Phone by RowletDev).",
   "authors": [
-    "RowletDev"
+    "RO4449"
+  ],
+  "contributors": [
+    "RowletDev (Original Isaac Phone)"
   ],
   "contact": {
-    "issues": "https://discord.gg/zFZtZd8Hne"
+    "homepage": "https://github.com/RO4449-cyber/isaacphone-fabric-1.21.11",
+    "sources": "https://github.com/RO4449-cyber/isaacphone-fabric-1.21.11",
+    "issues": "https://github.com/RO4449-cyber/isaacphone-fabric-1.21.11/issues"
   },
   "license": "MIT",
   "icon": "logo.png",

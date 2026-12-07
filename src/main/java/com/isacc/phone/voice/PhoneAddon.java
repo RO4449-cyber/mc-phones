@@ -26,7 +26,7 @@ import su.plo.voice.proto.packets.udp.serverbound.PlayerAudioPacket;
 
 @Addon(
     id = "pv-addon-isaacphone",
-    name = "Isaac Phone",
+    name = "MC Phones",
     version = "1.12.0",
     authors = {"RowletDev"},
     scope = AddonLoaderScope.SERVER

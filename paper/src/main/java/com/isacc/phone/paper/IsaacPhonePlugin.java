@@ -34,7 +34,7 @@ public final class IsaacPhonePlugin extends JavaPlugin {
         }
 
         Bukkit.getScheduler().runTaskTimer(this, this.service::tick, 1L, 1L);
-        getLogger().info("IsaacPhone Paper 1.21.11+ enabled (requirePhoneItem=" + this.config.requirePhoneItem() + ")");
+        getLogger().info("MC Phones Paper 1.21.11+ enabled (requirePhoneItem=" + this.config.requirePhoneItem() + ")");
     }
 
     @Override

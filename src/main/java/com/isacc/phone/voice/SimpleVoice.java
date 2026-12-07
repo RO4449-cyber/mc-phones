@@ -75,7 +75,7 @@ public final class SimpleVoice implements VoicechatPlugin, Voice.Backend {
             .setId("isaacphone")
             .setName("Phone calls")
             .setNameTranslationKey("isaacphone.voice.line")
-            .setDescription("Voices coming through Isaac Phone");
+            .setDescription("Voices coming through MC Phones");
         int[][] icon = icon();
         if (icon != null) {
             category.setIcon(icon);

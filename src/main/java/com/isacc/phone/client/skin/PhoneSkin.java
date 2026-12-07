@@ -198,7 +198,7 @@ public class PhoneSkin {
     }
 
     public String signature() {
-        return "Isaac Phone " + FabricLoader.getInstance().getModContainer("isaacphone").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
+        return "MC Phones " + FabricLoader.getInstance().getModContainer("isaacphone").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
     }
 
     public int bezel() {
@@ -407,7 +407,7 @@ public class PhoneSkin {
         Minecraft mc = Minecraft.getInstance();
         int top = y;
         if (brand && !tight) {
-            Ui.spaced(g, "ISAAC PHONE", x + 10, y + 4, 3.6F, 1.4F, Ui.alpha(this.homeText(), 0.67F));
+            Ui.spaced(g, "MC PHONES", x + 10, y + 4, 3.6F, 1.4F, Ui.alpha(this.homeText(), 0.67F));
             top = y + 9;
         }
 

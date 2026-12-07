@@ -125,7 +125,7 @@ public final class PaperCommand implements CommandExecutor, TabCompleter {
                 }
                 config.reload();
                 service.broadcastHello();
-                sender.sendMessage(Component.text("IsaacPhone config reloaded (requirePhoneItem=" + config.requirePhoneItem() + ").", NamedTextColor.GREEN));
+                sender.sendMessage(Component.text("MC Phones config reloaded (requirePhoneItem=" + config.requirePhoneItem() + ").", NamedTextColor.GREEN));
             }
             default -> sender.sendMessage(Component.text("Unknown subcommand. Try /phone number, give, lookup, setnumber, announce, admin, reload", NamedTextColor.RED));
         }

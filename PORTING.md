@@ -1,6 +1,6 @@
-# Porting Guide: Isaac Phone (Forge 1.20.1 → Fabric 1.21.11+)
+# Porting Guide: MC Phones (Isaac Phone Forge 1.20.1 → Fabric & Paper 1.21.11+)
 
-This document is a detailed technical write-up of how **Isaac Phone 1.12.0** (`isaacphone-forge-1.20.1-1.12.0.jar`, 171 top-level classes, ~31,656 lines of Java) was reverse-engineered, remapped, audited, and ported from **Minecraft Forge 1.20.1** to **Fabric 1.21.11+**.
+This document is a detailed technical write-up of how **MC Phones** (remade & ported by **RO4449** from **Isaac Phone 1.12.0** by RowletDev, `isaacphone-forge-1.20.1-1.12.0.jar`, 171 top-level classes, ~31,656 lines of Java) was reverse-engineered, remapped, audited, and ported from **Minecraft Forge 1.20.1** to **Fabric 1.21.11+** and **Paper 1.21.11+**.
 
 ---
 
