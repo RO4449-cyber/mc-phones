@@ -1,0 +1,137 @@
+# Isaac Phone — Fabric 1.21.11+
+
+An unofficial **Fabric 1.21.11+** port of **Isaac Phone (v1.12.0)** (originally created for Forge 1.20.1 by RowletDev).
+
+A full in-game smartphone for Minecraft multiplayer servers: call friends, text, group chat, send photos, jump on video calls, share waypoints/live locations, play mini-games, or post on **Pink Bird** (an in-game social feed for your server). When paired with **Simple Voice Chat** or **Plasmo Voice**, you hear each other's real voices on calls, voicemails, and voice notes.
+
+> For a full technical breakdown of how the Forge 1.20.1 mod was decompiled, remapped, security-audited, and ported to Fabric 1.21.11+, see **[PORTING.md](PORTING.md)**.
+
+---
+
+## Requirements
+
+| Requirement | Version |
+| :--- | :--- |
+| **Minecraft** | `1.21.11` or newer (`>=1.21.11`) |
+| **Mod Loader** | Fabric Loader `>=0.18.0` |
+| **Fabric API** | Latest for `1.21.11+` |
+| **Java** | Java 21+ |
+| **Voice Chat *(Optional)*** | [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) `>=2.5.0` **or** [Plasmo Voice](https://modrinth.com/plugin/plasmo-voice) `>=2.1.0` |
+
+> **Important:** The mod must be installed on **both the server and every player's client**.
+
+---
+
+## Installation & Server Setup
+
+### 1. Server Setup
+1. Download `isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
+2. Put the JAR into your Fabric server's `mods/` folder along with **Fabric API**.
+3. *(Optional, recommended for real voice calls)* Install **Simple Voice Chat** or **Plasmo Voice** on the server and make sure its UDP voice port is open/forwarded.
+4. Start the server once — this generates `config/isaacphone-server.json`.
+5. *(Optional)* Grant yourself access to the in-game **Admin App** from the server console or as a level 3+ operator:
+   ```mcfunction
+   /phone admin add <YourPlayerName>
+   ```
+   Or edit `config/isaacphone-server.json` and add your username or UUID to `"admins"`.
+
+### 2. Client Setup
+1. Install **Fabric Loader** and **Fabric API** for Minecraft `1.21.11+`.
+2. Put `isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar` into your `.minecraft/mods/` folder.
+3. *(Optional)* Install the matching client version of **Simple Voice Chat** or **Plasmo Voice** if the server uses one.
+
+---
+
+## How to Use
+
+### Crafting the Phone
+Craft a **Phone** (`isaacphone:phone`) on a Crafting Table:
+
+| | | |
+| :---: | :---: | :---: |
+| Copper Ingot | Glass Pane | Copper Ingot |
+| Copper Ingot | Redstone | Copper Ingot |
+| Copper Ingot | Iron Ingot | Copper Ingot |
+
+*(Or find it in the **Tools & Utilities** creative tab.)*
+
+### Opening & Basic Controls
+- **Open the phone:** Right-click while holding the Phone item, **or** press the **Up Arrow (`↑`)** key (rebindable under *Controls → Isaac Phone*) while a phone is anywhere in your inventory.
+- **Swap numbers quickly:** Right-click another player while holding your Phone to bump/exchange contact numbers.
+- **Check your number:** Open the phone (your number is shown in Contacts/Settings) or run `/phone number`.
+
+### Built-in Apps
+- **Phone / Calls:** Dial player numbers or service numbers (like `911` / `112`), group calls (up to `maxCallSize`), speakerphone / room mic, mute, and voicemail.
+- **Video Calls:** Toggle front (avatar + backdrop) or back (live world view) camera during a call, plus floating reactions.
+- **Messages:** 1-on-1 DMs, group chats, message reactions, typing indicators, photo sharing, voice notes, and live location / waypoint sharing.
+- **Contacts:** Save friends' numbers, mark favorites (who can bypass Do Not Disturb), or block numbers.
+- **Pink Bird:** Server-wide public social feed with posts, replies, likes, profiles, and photo attachments.
+- **Camera & Photos:** In-game viewfinder with zoom (scroll wheel), selfie toggle, grid (`G`), HUD hide (`H`), and gallery saved locally under `.minecraft/isaacphone/photos/`.
+- **Map:** Live terrain map with saved pins, shared locations, and waypoint HUD.
+- **Weather & Clock:** In-game biome weather/moon info and customizable in-game alarms.
+- **Games:** Challenge other players to in-phone mini-games + Ore Merge.
+- **News & Server Apps:** Server announcements and custom admin-defined apps/buttons (commands or web links).
+- **Settings:** Ringtone, silent mode, Do Not Disturb schedule, wallpapers, language (`en_us` / `th_th` / `auto`), Celsius/Fahrenheit.
+- **Admin App:** Configure server settings live, manage service numbers, view/clear player reports, edit player numbers, and create custom Server Apps.
+
+---
+
+## Commands
+
+| Command | Permission | Description |
+| :--- | :--- | :--- |
+| `/phone number` | Everyone | Displays your own phone number |
+| `/phone lookup <player>` | OP Level 2 | Look up a player's phone number |
+| `/phone setnumber <player> <number>` | OP Level 2 | Assign a custom phone number |
+| `/phone reports [clear]` | OP Level 2 | View or clear player reports |
+| `/phone mute <player> <minutes>` | OP Level 2 | Mute a player from phone messaging/posting (`1–10080` min) |
+| `/phone unmute <player>` | OP Level 2 | Unmute a player |
+| `/phone post delete <id>` | OP Level 2 | Delete a Pink Bird post by ID |
+| `/phone photo reset <player>` | OP Level 2 | Reset a player's profile/face photo |
+| `/phone announce <message>` | OP Level 2 | Broadcast a News announcement to all phones |
+| `/phone admin list` | OP Level 3 | List players with Admin App access |
+| `/phone admin add <player>` | OP Level 3 | Grant Admin App access |
+| `/phone admin remove <name>` | OP Level 3 | Revoke Admin App access |
+
+---
+
+## Configuration
+
+### Server Config (`config/isaacphone-server.json`)
+Key options (all editable in JSON or live via the in-game Admin App):
+- `requirePhoneItem` (`true`): Require a Phone item in inventory to use/receive notifications.
+- `onlinePlayerList` (`false`): Auto-list all online players in Contacts without trading numbers first.
+- `services`: Emergency/service numbers formatted as `number|duty|name` (e.g., `"911|police|Police"`, `"112|medic|Medic"`). Calling one rings online players whose scoreboard tag or team matches `duty`.
+- `maxCallSize` (`8`), `roomMicRange` (`6`), `ringSeconds` (`30`), `voicemailSeconds` (`30`), `voicemailsPerPlayer` (`10`).
+- `allowVideo` (`true`), `videoFps` (`6`), `videoFrameKB` (`12`).
+- `pinkBird` (`true`), `allowImages` (`true`), `maxImageKB` (`96`), `postsKept` (`300`), `uploadsPerHour` (`20`).
+- `blockLinks` (`false`), `bannedWords` (`[]`), `logMessages` (`false`).
+- `admins` (`[]`): List of usernames or UUIDs allowed to open the Admin App.
+
+### Client Config (`config/isaacphone-client.json`)
+Stores your ringtone, silent mode, Do Not Disturb window, wallpaper, language, alarms, Celsius/Fahrenheit toggle, and Ore Merge high score.
+
+---
+
+## Privacy & Security
+A full source audit confirmed **zero background internet connections, telemetry, update checkers, or external servers**:
+- All communication stays strictly between the Minecraft client and the Minecraft server over custom packets.
+- The only browser link action is when a player clicks an admin-created URL button in a Server App, which always opens Minecraft's built-in `ConfirmLinkScreen` prompt first.
+- Local disk access is limited to `.minecraft/isaacphone/` (photos & pins), `.minecraft/screenshots/`, and the OS file picker (`TinyFileDialogs`) only when you choose to upload an image.
+- Server data is stored inside `<world>/data/` (`isaacphone.dat` SavedData plus `isaacphone_images/`, `isaacphone_notes/`, and `isaacphone_voicemail/`).
+
+---
+
+## Building from Source
+
+```bash
+./gradlew build   # or: gradle build (requires Java 21)
+```
+The compiled & remapped mod JAR will be output to `build/libs/isaacphone-fabric-1.21.11-1.12.0+1.21.11.jar`.
+
+---
+
+## Credits & License
+- Original mod **Isaac Phone** by **RowletDev**.
+- Bundled assets licenses in `META-INF/licenses/`: IBM Plex Sans Thai & Space Grotesk (SIL OFL 1.1), Lucide Icons (ISC).
+- Licensed under the **[MIT License](LICENSE)**.
