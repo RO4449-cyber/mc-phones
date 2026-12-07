@@ -135,3 +135,7 @@ The compiled & remapped mod JAR will be output to `build/libs/isaacphone-fabric-
 - Original mod **Isaac Phone** by **RowletDev**.
 - Bundled assets licenses in `META-INF/licenses/`: IBM Plex Sans Thai & Space Grotesk (SIL OFL 1.1), Lucide Icons (ISC).
 - Licensed under the **[MIT License](LICENSE)**.
+
+---
+
+<sub>(Ported and documented using Antigravity)</sub>

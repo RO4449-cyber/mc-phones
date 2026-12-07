@@ -157,3 +157,7 @@ Forge 1.20.1 used `SimpleChannel` with integer discriminators and `NetworkEvent.
 ### 5.4 Known Graceful Fallbacks
 - **`CameraFx` (Post-Processing Filters):** Minecraft 1.21.11 replaced legacy `PostChain`/`EffectInstance` shaders with a new Blaze3D `post_effect` pipeline. `CameraFx.usable()` cleanly returns `false`, which activates the mod's built-in CPU flash fallback without errors.
 - **`PhoneFont` (Custom TTF Override):** Minecraft 1.21.11 redesigned `Font`/`FontSet`/`GlyphSource` internals. `PhoneFont` delegates to `Minecraft.getInstance().font`, which natively renders English, Thai, and Unicode cleanly.
+
+---
+
+<sub>(Ported and documented using Antigravity)</sub>
