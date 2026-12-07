@@ -1456,6 +1456,7 @@ public final class PaperPhoneService {
         }
     }
 
+    @SuppressWarnings("removal")
     private void sendWeather(Player player) {
         World w = player.getWorld();
         boolean sky = w.getEnvironment() == World.Environment.NORMAL;

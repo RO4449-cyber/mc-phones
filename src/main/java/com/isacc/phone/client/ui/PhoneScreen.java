@@ -300,7 +300,7 @@ public class PhoneScreen extends Screen {
             ? new int[]{x0, y0, x1, y1}
             : new int[]{Math.max(x0, top[0]), Math.max(y0, top[1]), Math.min(x1, top[2]), Math.min(y1, top[3])};
         this.clips.push(rect);
-        g.enableScissor(rect[0] + this.shiftX, rect[1] + this.shiftY, Math.max(rect[0], rect[2]) + this.shiftX, Math.max(rect[1], rect[3]) + this.shiftY);
+        g.enableScissor(rect[0], rect[1], Math.max(rect[0], rect[2]), Math.max(rect[1], rect[3]));
     }
 
     public void unclip(GuiGraphics g) {
@@ -313,6 +313,12 @@ public class PhoneScreen extends Screen {
         return 1.0F - u * u * u;
     }
 
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
+        // Phone draws its own backdrop gradient; suppress vanilla 1.21 blur/dim overlay.
+    }
+
+    @Override
     public void render(GuiGraphics g, int mx, int my, float partialTick) {
         long now = Util.getMillis();
         if (this.closingAt > 0L && now - this.closingAt >= 150L) {
