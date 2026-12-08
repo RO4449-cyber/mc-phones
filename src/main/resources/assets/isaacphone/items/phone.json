@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "isaacphone:item/phone"
+    "model": "mcphones:item/phone"
   }
 }

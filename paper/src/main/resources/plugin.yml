@@ -1,6 +1,6 @@
 name: MCPhones
 version: '1.12.0+1.21.11'
-main: com.isacc.phone.paper.IsaacPhonePlugin
+main: com.mcphones.paper.MCPhonesPlugin
 api-version: '1.21'
 authors: [RO4449, RowletDev]
 description: Server-side Paper 1.21.11+ companion plugin for MC Phones (Fabric 1.21.11+).
@@ -9,12 +9,12 @@ softdepend: [voicechat]
 commands:
   phone:
     description: Manage MC Phones numbers, items, announcements, and admin settings
-    usage: /phone <number|give|lookup|setnumber|reports|mute|unmute|post|photo|announce|admin|reload>
+    usage: /phone <number|give|lookup|setnumber|announce|admin|reload>
 
 permissions:
-  isaacphone.admin:
+  mcphones.admin:
     description: Allows using /phone moderation commands
     default: op
-  isaacphone.superadmin:
+  mcphones.superadmin:
     description: Allows managing MC Phones admins (/phone admin)
     default: op

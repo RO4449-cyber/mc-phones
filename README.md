@@ -30,12 +30,12 @@ A full in-game smartphone for Minecraft multiplayer servers: call friends, text,
 1. Download `mc-phones-fabric-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
 2. Put the JAR into your Fabric server's `mods/` folder along with **Fabric API**.
 3. *(Optional, recommended for real voice calls)* Install **Simple Voice Chat** or **Plasmo Voice** on the server and make sure its UDP voice port is open/forwarded.
-4. Start the server once — this generates `config/isaacphone-server.json`.
+4. Start the server once — this generates `config/mcphones-server.json`.
 5. *(Optional)* Grant yourself access to the in-game **Admin App** from the server console or as a level 3+ operator:
    ```mcfunction
    /phone admin add <YourPlayerName>
    ```
-   Or edit `config/isaacphone-server.json` and add your username or UUID to `"admins"`.
+   Or edit `config/mcphones-server.json` and add your username or UUID to `"admins"`.
 
 #### Option B: Paper Server (`1.21.11+`)
 1. Download `mc-phones-paper-1.21.11-1.12.0+1.21.11.jar` from the **[Releases](../../releases)** page.
@@ -61,7 +61,7 @@ A full in-game smartphone for Minecraft multiplayer servers: call friends, text,
 ## How to Use
 
 ### Crafting the Phone
-Craft a **Phone** (`isaacphone:phone`) on a Crafting Table:
+Craft a **Phone** (`mcphones:phone`) on a Crafting Table:
 
 | | | |
 | :---: | :---: | :---: |
@@ -72,9 +72,20 @@ Craft a **Phone** (`isaacphone:phone`) on a Crafting Table:
 *(Or find it in the **Tools & Utilities** creative tab.)*
 
 ### Opening & Basic Controls
-- **Open the phone:** Right-click while holding the Phone item, **or** press the **Up Arrow (`↑`)** key (rebindable under *Controls → Isaac Phone*) while a phone is anywhere in your inventory.
+- **Open the phone:** Right-click while holding the Phone item, **or** press the **Up Arrow (`↑`)** key (rebindable under *Controls → MC Phones*) while a phone is anywhere in your inventory.
 - **Swap numbers quickly:** Right-click another player while holding your Phone to bump/exchange contact numbers.
 - **Check your number:** Open the phone (your number is shown in Contacts/Settings) or run `/phone number`.
+
+### The new look
+- **Dynamic Island:** the camera cut-out turns into a live-call indicator (tap it to return to the call), and notices drop out of it.
+- **Home screen widgets:** a World widget (in-game day, time, sky and biome) and a Notifications widget that switches to favourite contacts when you're caught up.
+- **Search:** tap the *Search* pill above the dock, or just start typing on the home screen, to filter the App Library.
+- **Control Center:** tap the top-right of the status bar or drag down from it. Quick toggles for Silent, Focus, message Banners and Hide ID, a ringtone switcher, and shortcuts to Camera, Clock, Photos, Maps, Wallpaper and Settings.
+- **Liquid Glass styling:** glass dock and widgets, iOS-style toggles, coloured Settings icons, blue message bubbles and two new wallpapers (*Bloom*, the new default, and *Liquid*).
+- **Battery = health:** the status-bar battery shows your health and turns red when you're low.
+
+### Upgrading from the old `isaacphone` names
+The mod ID is now `mcphones`. On first launch it moves `config/isaacphone-*.json`, `.minecraft/isaacphone/` and the world's `isaacphone*` data to the new names, and old `isaacphone:phone` items turn into MC Phones automatically (Fabric and Paper). You'll need to rebind the open key once if you had changed it.
 
 ### Built-in Apps
 - **Phone / Calls:** Dial player numbers or service numbers (like `911` / `112`), group calls (up to `maxCallSize`), speakerphone / room mic, mute, and voicemail.
@@ -82,7 +93,7 @@ Craft a **Phone** (`isaacphone:phone`) on a Crafting Table:
 - **Messages:** 1-on-1 DMs, group chats, message reactions, typing indicators, photo sharing, voice notes, and live location / waypoint sharing.
 - **Contacts:** Save friends' numbers, mark favorites (who can bypass Do Not Disturb), or block numbers.
 - **Pink Bird:** Server-wide public social feed with posts, replies, likes, profiles, and photo attachments.
-- **Camera & Photos:** In-game viewfinder with zoom (scroll wheel), selfie toggle, grid (`G`), HUD hide (`H`), and gallery saved locally under `.minecraft/isaacphone/photos/`.
+- **Camera & Photos:** In-game viewfinder with zoom (scroll wheel), selfie toggle, grid (`G`), HUD hide (`H`), and gallery saved locally under `.minecraft/mcphones/photos/`.
 - **Map:** Live terrain map with saved pins, shared locations, and waypoint HUD.
 - **Weather & Clock:** In-game biome weather/moon info and customizable in-game alarms.
 - **Games:** Challenge other players to in-phone mini-games + Ore Merge.
@@ -113,7 +124,7 @@ Craft a **Phone** (`isaacphone:phone`) on a Crafting Table:
 
 ## Configuration
 
-### Server Config (`config/isaacphone-server.json`)
+### Server Config (`config/mcphones-server.json`)
 Key options (all editable in JSON or live via the in-game Admin App):
 - `requirePhoneItem` (`true`): Require a Phone item in inventory to use/receive notifications.
 - `onlinePlayerList` (`false`): Auto-list all online players in Contacts without trading numbers first.
@@ -124,7 +135,7 @@ Key options (all editable in JSON or live via the in-game Admin App):
 - `blockLinks` (`false`), `bannedWords` (`[]`), `logMessages` (`false`).
 - `admins` (`[]`): List of usernames or UUIDs allowed to open the Admin App.
 
-### Client Config (`config/isaacphone-client.json`)
+### Client Config (`config/mcphones-client.json`)
 Stores your ringtone, silent mode, Do Not Disturb window, wallpaper, language, alarms, Celsius/Fahrenheit toggle, and Ore Merge high score.
 
 ---
@@ -133,8 +144,8 @@ Stores your ringtone, silent mode, Do Not Disturb window, wallpaper, language, a
 A full source audit confirmed **zero background internet connections, telemetry, update checkers, or external servers**:
 - All communication stays strictly between the Minecraft client and the Minecraft server over custom packets.
 - The only browser link action is when a player clicks an admin-created URL button in a Server App, which always opens Minecraft's built-in `ConfirmLinkScreen` prompt first.
-- Local disk access is limited to `.minecraft/isaacphone/` (photos & pins), `.minecraft/screenshots/`, and the OS file picker (`TinyFileDialogs`) only when you choose to upload an image.
-- Server data is stored inside `<world>/data/` (`isaacphone.dat` SavedData plus `isaacphone_images/`, `isaacphone_notes/`, and `isaacphone_voicemail/`).
+- Local disk access is limited to `.minecraft/mcphones/` (photos & pins), `.minecraft/screenshots/`, and the OS file picker (`TinyFileDialogs`) only when you choose to upload an image.
+- Server data is stored inside `<world>/data/` (`mcphones.dat` SavedData plus `mcphones_images/`, `mcphones_notes/`, and `mcphones_voicemail/`).
 
 ---
 
