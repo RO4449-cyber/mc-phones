@@ -1150,6 +1150,17 @@ public final class PaperPhoneService {
         net.sendToNearby(player, PaperNet.S2C_CUE, buf);
     }
 
+    /** Tell a player who just started seeing {@code target} whether target is holding a phone up. */
+    public void onTrack(Player viewer, Player target) {
+        Integer pose = cameraPoses.get(target.getUniqueId());
+        if (pose != null && pose != 0) {
+            PacketBuf buf = new PacketBuf();
+            buf.writeVarInt(target.getEntityId());
+            buf.writeByte(pose);
+            net.send(viewer, PaperNet.S2C_CUE, buf);
+        }
+    }
+
     private void handleShutter(Player player, String flash) {
         int kind = "1".equals(flash) ? 9 : 8;
         PacketBuf buf = new PacketBuf();

@@ -18,6 +18,8 @@ public final class ClientSetup implements ClientModInitializer {
         ClientNet.register();
         ClientEvents.register();
         KeyBindingHelper.registerKeyBinding(Keys.OPEN);
+        KeyBindingHelper.registerKeyBinding(Keys.HANG_UP);
+        KeyBindingHelper.registerKeyBinding(Keys.MUTE);
 
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(
             MCPhones.id("client_assets"),

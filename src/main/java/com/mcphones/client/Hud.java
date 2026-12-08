@@ -79,19 +79,72 @@ public final class Hud {
         }
     }
 
+    /**
+     * FaceTime window: the person you're talking to, big, with you in a small corner tile.
+     * Stays on screen while the phone is closed so you can walk, mine and fight mid-call.
+     */
     private static void window(GuiGraphics g, PhoneClient.CallView call, int width, long now) {
-        CallPacket.Member other = Video.showing(call);
-        if (other != null) {
-            boolean talking = call.talking(other.slot());
-            int w = Mth.clamp(width / 5, 64, 128);
-            int h = other.video() == 2 ? w * 10 / 16 : w * 4 / 3;
-            int x = width - w - 8;
-            int y = 8;
-            Ui.round(g, x - 1.5F, y - 1.5F, x + w + 1.5F, y + h + 1.5F, 8.5F, talking ? -13577896 : -1711276033);
-            Video.tile(g, other, x, y, x + w, y + h, 7.0F, talking, now);
-            g.fillGradient(x + 1, y + h - 14, x + w - 1, y + h, 0, -1728053248);
-            Ui.text(g, Ui.clip(PhoneClient.name(other.number(), other.label()), w - 10), x + 5, y + h - 11, -1);
+        if (!Video.layout(call)) {
+            return;
         }
+
+        CallPacket.Member other = Video.showing(call);
+        if (other == null && !call.members().isEmpty()) {
+            other = call.members().get(0);
+        }
+
+        if (other == null) {
+            return;
+        }
+
+        PhoneSkin skin = Skins.current();
+        boolean talking = call.talking(other.slot());
+        int w = Mth.clamp(width / 4, 96, 170);
+        int h = other.video() == 2 ? w * 10 / 16 : w * 4 / 3;
+        int x = width - w - 10;
+        int y = 10;
+        float r = 12.0F;
+        // Soft shadow, then a ring that lights up green while they talk.
+        Ui.round(g, x - 2.0F, y, x + w + 2.0F, y + h + 4.0F, r + 2.0F, 0x50000000);
+        Ui.round(g, x - 1.5F, y - 1.5F, x + w + 1.5F, y + h + 1.5F, r + 1.5F, talking ? 0xFF30D158 : 0x66FFFFFF);
+        Video.tile(g, other, x, y, x + w, y + h, r, talking, now);
+
+        // Name and timer over a top fade.
+        g.fillGradient(x + 2, y + 1, x + w - 2, y + 22, 0x99000000, 0);
+        Glyphs.VIDEO.center(g, x + 10, y + 8, 7.0F, 0xFF30D158);
+        String name = PhoneClient.name(other.number(), other.label());
+        Ui.text(g, Ui.bold(Ui.clip(name, w - 56)), x + 18, y + 4, 0xFFFFFFFF);
+        String time = Ui.duration(call.seconds());
+        Ui.text(g, time, x + w - 6 - Ui.font().width(time), y + 4, 0xCCFFFFFF);
+
+        // You, in the bottom-right corner.
+        if (Video.on()) {
+            int sw = Math.max(30, w * 3 / 10);
+            int sh = Video.mine() == 2 ? sw * 10 / 16 : sw * 4 / 3;
+            int px = x + w - sw - 5;
+            int py = y + h - sh - 5;
+            Ui.round(g, px - 1.0F, py - 1.0F, px + sw + 1.0F, py + sh + 1.0F, 7.0F, 0xCCFFFFFF);
+            Video.self(g, px, py, px + sw, py + sh, 6.0F, call.slot(), now);
+        }
+
+        if (call.mic() == 1) {
+            Ui.circle(g, x + 12, y + h - 12, 7.0F, 0xE6FFFFFF);
+            Glyphs.MIC_OFF.center(g, x + 12, y + h - 12, 8.0F, 0xFF1C1C1E);
+        }
+
+        // Key hints under the window.
+        Component hint = skin.tr(
+            "mcphones.facetime.hint",
+            Keys.MUTE.getTranslatedKeyMessage().getString(),
+            Keys.HANG_UP.getTranslatedKeyMessage().getString(),
+            Keys.OPEN.getTranslatedKeyMessage().getString()
+        );
+        int hw = Ui.font().width(hint);
+        float scale = Math.min(1.0F, (w + 20.0F) / Math.max(1, hw + 10));
+        int hx = x + w / 2;
+        int hy = y + h + 6;
+        Ui.round(g, hx - (hw + 10) * scale / 2.0F, hy, hx + (hw + 10) * scale / 2.0F, hy + 12 * scale, 6.0F * scale, 0x99000000);
+        PhoneSkin.fit(g, hint, hx, hy + 2.0F * scale, Math.round(w + 20.0F), 0xE6FFFFFF, false);
     }
 
     private static List<String> talkers(PhoneClient.CallView call) {

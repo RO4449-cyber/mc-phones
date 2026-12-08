@@ -15,6 +15,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public final class Poses {
@@ -42,6 +43,55 @@ public final class Poses {
         part.xRot = lift + model.head.xRot * follow;
         part.yRot = turn * follow + (arm == HumanoidArm.RIGHT ? -inward : inward);
         part.zRot = 0.0F;
+    }
+
+    /** Pose 3: on a FaceTime / video call, holding the phone up like a selfie. */
+    public static final int FACETIME = 3;
+
+    /** Called after vanilla posed a player model; raises the arm that holds the phone. */
+    public static void model(HumanoidModel<?> model, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+        int pose = poseOf(state.id);
+        if (pose != 0) {
+            applyPose(model, pose == FACETIME ? faceTimeArm(state) : state.mainArm, pose, false);
+        }
+    }
+
+    /** FaceTime uses the offhand so your main hand stays free, unless the offhand is busy with something else. */
+    public static HumanoidArm faceTimeArm(net.minecraft.client.renderer.entity.state.ArmedEntityRenderState state) {
+        HumanoidArm off = state.mainArm.getOpposite();
+        ItemStack offStack = off == HumanoidArm.LEFT ? state.leftHandItemStack : state.rightHandItemStack;
+        ItemStack mainStack = off == HumanoidArm.LEFT ? state.rightHandItemStack : state.leftHandItemStack;
+        if (!free(offStack) && free(mainStack)) {
+            return state.mainArm;
+        }
+
+        return off;
+    }
+
+    private static boolean free(ItemStack stack) {
+        return stack == null || stack.isEmpty() || isPhone(stack);
+    }
+
+    public static boolean isPhone(ItemStack stack) {
+        return stack.getItem() instanceof com.mcphones.item.PhoneItem || PhoneClient.isPaperPhone(stack);
+    }
+
+    /** The phone to draw in a FaceTime hand: your own phone if we can find it, otherwise a plain one. */
+    public static ItemStack phoneFor(Entity entity) {
+        if (entity instanceof Player player) {
+            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+                if (!stack.isEmpty() && isPhone(stack)) {
+                    return stack;
+                }
+            }
+        }
+
+        return new ItemStack(com.mcphones.item.ModItems.PHONE);
+    }
+
+    /** True while the local player is on FaceTime and the phone should show in first person. */
+    public static boolean faceTimeLocal() {
+        return !Camera.active() && Video.on() && PhoneClient.call.active();
     }
 
     public static int mine() {

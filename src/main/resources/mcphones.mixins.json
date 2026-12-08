@@ -6,7 +6,10 @@
     "CameraMixin",
     "GameRendererMixin",
     "MinecraftMixin",
-    "MouseHandlerMixin"
+    "MouseHandlerMixin",
+    "AvatarRendererMixin",
+    "ItemInHandRendererMixin",
+    "PlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
