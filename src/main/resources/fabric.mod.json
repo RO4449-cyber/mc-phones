@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "isaacphone",
+  "id": "mcphones",
   "version": "${version}",
   "name": "MC Phones",
   "description": "A phone you can actually use with your friends. Call them, text them, send photos, jump on a video call, or post on Pink Bird, the little social feed for your server. Remade & ported to Fabric 1.21.11+ by RO4449 (based on Isaac Phone by RowletDev).",
@@ -20,17 +20,17 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.isacc.phone.IsaacPhone"
+      "com.mcphones.MCPhones"
     ],
     "client": [
-      "com.isacc.phone.client.ClientSetup"
+      "com.mcphones.client.ClientSetup"
     ],
     "voicechat": [
-      "com.isacc.phone.voice.SimpleVoice"
+      "com.mcphones.voice.SimpleVoice"
     ]
   },
   "mixins": [
-    "isaacphone.mixins.json"
+    "mcphones.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.18.0",

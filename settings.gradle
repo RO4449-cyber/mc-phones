@@ -8,4 +8,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = 'isaacphone'
+rootProject.name = 'mcphones'
