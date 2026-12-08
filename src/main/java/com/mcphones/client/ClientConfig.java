@@ -45,8 +45,8 @@ public final class ClientConfig {
         DND_FROM = b.comment("When do not disturb starts, in minutes after midnight on your computer's clock").defineInRange("quietFrom", 1320, 0, 1439);
         DND_TO = b.comment("When it ends, in minutes after midnight").defineInRange("quietUntil", 420, 0, 1439);
         DND_FAVORITES = b.comment("Calls from favorites still ring during do not disturb").define("favoritesRing", true);
-        WALLPAPER = b.comment("Home screen wallpaper: bloom, glass, violet, aurora, dusk, ocean, meadow, nether, end or graphite")
-            .define("wallpaper", "bloom", o -> o instanceof String);
+        WALLPAPER = b.comment("Home screen wallpaper: cave, bloom, glass, violet, aurora, dusk, ocean, meadow, nether, end or graphite")
+            .define("wallpaper", "cave", o -> o instanceof String);
         ANNOUNCE_FROM = b.comment("The name your last announcement went out under, if you're a server admin")
             .define("announceFrom", "", o -> o instanceof String);
         ALARMS = b.comment("Alarms on the game's clock, written HHMM, with a - in front of the ones that are switched off")

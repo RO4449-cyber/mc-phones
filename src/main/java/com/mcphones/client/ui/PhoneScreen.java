@@ -1,6 +1,10 @@
 package com.mcphones.client.ui;
 
 import com.mcphones.client.Keys;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import com.mcphones.client.PhoneClient;
 import com.mcphones.client.PhoneToast;
 import com.mcphones.client.Photos;
@@ -64,6 +68,10 @@ public class PhoneScreen extends Screen {
     private final ControlCenter control = new ControlCenter(this);
     private double pressY = -1.0;
     private double pull;
+    /** When the phone was last put away; it locks again after a while. */
+    private static long lastClosed;
+    private final java.util.Set<KeyMapping> held = new java.util.HashSet<>();
+    private static final long RELOCK_MS = 30000L;
 
     public PhoneScreen(PhoneSkin skin) {
         super(Component.translatable("item.mcphones.phone"));
@@ -77,10 +85,11 @@ public class PhoneScreen extends Screen {
 
     protected void init() {
         int bezel = this.skin.bezel();
-        this.ph = Mth.clamp(this.height - this.skin.margin(), 180, this.skin.dashboard() ? 340 : 300);
+        this.ph = Mth.clamp(Math.min(this.height - this.skin.margin(), Math.round(this.height * 0.8F)), 180, this.skin.dashboard() ? 340 : 300);
         this.pw = Math.round(this.ph * this.skin.aspect());
-        this.px = (this.width - this.pw) / 2;
-        this.py = (this.height - this.ph) / 2 + this.skin.offset();
+        // Held in your left hand: bottom-left corner, so you still see the world and can walk.
+        this.px = Math.max(8, Math.min(Math.round(this.width * 0.17F), this.width / 2 - 95 - this.pw));
+        this.py = Math.max(4, this.height - this.ph - 6);
         this.sx = this.px + bezel;
         this.sy = this.py + bezel;
         this.sw = this.pw - bezel * 2;
@@ -92,6 +101,8 @@ public class PhoneScreen extends Screen {
             if (PhoneClient.call.active()) {
                 this.stack.push(this.page);
                 this.page = new CallPage(this);
+            } else if (this.openedAt - lastClosed > RELOCK_MS) {
+                this.page = new LockPage(this);
             }
         }
 
@@ -345,7 +356,7 @@ public class PhoneScreen extends Screen {
             boolean active = this.interactive();
             this.mouseX = active ? mx : -1;
             this.mouseY = active ? my : -1;
-            g.fillGradient(0, this.height / 3, this.width, this.height, 0, Ui.alpha(-1728053248, shown));
+            g.fillGradient(0, this.height / 2, this.width / 2, this.height, 0, Ui.alpha(0x40000000, shown));
             g.pose().pushMatrix();
             g.pose().translate((float)(0.0F), (float)(lift));
             this.shiftY = lift;
@@ -378,7 +389,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void statusBar(GuiGraphics g, long now) {
-        String time = Ui.clock(System.currentTimeMillis());
+        String time = this.page instanceof LockPage ? "" : Ui.clock(System.currentTimeMillis());
         Calls.State state = PhoneClient.call.state();
         int[] pill = null;
         boolean hot = false;
@@ -540,8 +551,34 @@ public class PhoneScreen extends Screen {
     @Override
     public void tick() {
         this.page.tick();
+        this.walk();
         if (!PhoneClient.hasPhone()) {
             this.onClose();
+        }
+    }
+
+    /** Keeps WASD, jump, sneak and sprint working while the phone is up (but not while typing). */
+    private void walk() {
+        Minecraft mc = this.minecraft;
+        if (mc == null || mc.player == null || this.closingAt > 0L) {
+            return;
+        }
+
+        boolean typing = this.typing() || this.page.usesMoveKeys();
+        KeyMapping[] keys = {mc.options.keyUp, mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight, mc.options.keyJump, mc.options.keyShift, mc.options.keySprint};
+        for (KeyMapping key : keys) {
+            InputConstants.Key bound = KeyBindingHelper.getBoundKeyOf(key);
+            boolean down = !typing && bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() > 0
+                && InputConstants.isKeyDown(mc.getWindow(), bound.getValue());
+            // Only pass on changes, so toggle-sprint/sneak don't flip every tick.
+            if (down != this.held.contains(key)) {
+                key.setDown(down);
+                if (down) {
+                    this.held.add(key);
+                } else {
+                    this.held.remove(key);
+                }
+            }
         }
     }
 
@@ -552,6 +589,7 @@ public class PhoneScreen extends Screen {
     }
 
     public void removed() {
+        lastClosed = Util.getMillis();
         if (!this.parked) {
             this.page.hidden();
             if (PhoneClient.call.state() == Calls.State.INCOMING) {

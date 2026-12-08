@@ -6,6 +6,7 @@ import java.util.List;
 
 public final class Wallpapers {
     public static final List<Wallpapers.Wallpaper> ALL = List.of(
+        new Wallpapers.Wallpaper("cave", Wallpapers::cave),
         new Wallpapers.Wallpaper("bloom", Wallpapers::bloom),
         new Wallpapers.Wallpaper("glass", Wallpapers::glass),
         new Wallpapers.Wallpaper("violet", Wallpapers::violet),
@@ -41,6 +42,81 @@ public final class Wallpapers {
         hash *= 1540483477;
         hash ^= hash >>> 15;
         return (hash & rarity - 1) == 0;
+    }
+
+    private static int hash(int a, int b) {
+        int h = a * 73856093 ^ b * 19349663;
+        h ^= h >>> 13;
+        h *= 1540483477;
+        h ^= h >>> 15;
+        return h & 0x7FFFFFFF;
+    }
+
+    private static int shade(int color, float f) {
+        int r = Math.min(255, Math.round((color >> 16 & 255) * f));
+        int g = Math.min(255, Math.round((color >> 8 & 255) * f));
+        int b = Math.min(255, Math.round((color & 255) * f));
+        return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    /** Blocky lush cave: mossy walls framing a bright opening, a tree on a grass ledge, and a pool below. */
+    static int cave(float x, float y, int w, int h) {
+        float block = w / 22.0F;
+        int bx = (int)(x / block);
+        int by = (int)(y / block);
+        float u = (bx + 0.5F) * block / w;
+        float v = (by + 0.5F) * block / h;
+        int n = hash(bx, by);
+        float jitter = 0.88F + (n % 100) / 100.0F * 0.24F;
+        int edge = hash(by, 7) % 3 - 1;
+
+        // Pool along the bottom.
+        if (v > 0.8F) {
+            float depth = (v - 0.8F) / 0.2F;
+            int water = Ui.mix(0xFF3FB5C0, 0xFF16566A, depth);
+            if (hash(bx, by * 3) % 7 == 0) {
+                water = Ui.mix(water, 0xFFBFF4F0, 0.35F);
+            }
+            return Backdrop.glow(shade(water, 0.95F + (n % 10) / 100.0F), x, y, w * 0.5F, h * 0.55F, w * 0.6F, 0xFFFFF6C8, 0.25F);
+        }
+
+        // Grass ledge with dirt under it.
+        if (v > 0.7F) {
+            int top = v < 0.735F ? 0xFF5FA83A : 0xFF7A5634;
+            return shade(top, jitter);
+        }
+
+        // The opening: a jagged oval of sky and leaves.
+        float dx = (u - 0.5F) / 0.36F;
+        float dy = (v - 0.4F) / 0.33F;
+        boolean open = dx * dx + dy * dy < 1.0F + edge * 0.08F;
+        if (open) {
+            int sky = Ui.mix(0xFFFFF8D8, 0xFFD8F0C0, Math.min(1.0F, v * 1.4F));
+            // Tree: trunk and a round canopy.
+            if (Math.abs(u - 0.5F) < 0.045F && v > 0.46F) {
+                return shade(0xFF6B4A2B, jitter);
+            }
+            float cx = (u - 0.5F) / 0.24F;
+            float cy = (v - 0.4F) / 0.14F;
+            if (cx * cx + cy * cy < 1.0F + edge * 0.15F) {
+                return shade(Ui.mix(0xFF4E9A2E, 0xFF2E6B1E, (n % 100) / 100.0F), 1.0F);
+            }
+            // Distant bushes low in the opening.
+            if (v > 0.6F && hash(bx, 3) % 3 == 0) {
+                return shade(0xFF6DB847, jitter);
+            }
+            return Backdrop.glow(sky, x, y, w * 0.5F, h * 0.3F, w * 0.4F, 0xFFFFFFFF, 0.5F);
+        }
+
+        // Cave walls: stone, with moss and hanging vines near the opening.
+        float near = dx * dx + dy * dy;
+        int stone = Ui.mix(0xFF6E6E6A, 0xFF3C3E3B, Math.min(1.0F, (near - 1.0F) * 0.6F));
+        boolean moss = near < 1.6F && n % 5 < 3 || n % 13 == 0;
+        int wall = moss ? Ui.mix(0xFF5B8F2E, 0xFF3D6A22, (n % 100) / 100.0F) : stone;
+        if (n % 41 == 0) {
+            wall = 0xFFE0A33A; // glow berries
+        }
+        return shade(wall, jitter);
     }
 
     /** Soft colour bloom in the style of modern phone lock screens. */

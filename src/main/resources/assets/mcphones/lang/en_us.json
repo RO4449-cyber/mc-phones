@@ -676,5 +676,14 @@
   "mcphones.cc.hint": "Swipe up or press Esc to close",
   "key.mcphones.hangup": "Hang up call",
   "key.mcphones.mute": "Mute / unmute call",
-  "mcphones.facetime.hint": "%s mute · %s end · %s phone"
+  "mcphones.facetime.hint": "%s mute · %s end · %s phone",
+  "mcphones.wallpaper.cave": "Lush Cave",
+  "mcphones.lock.hint": "Click to unlock",
+  "mcphones.call.ft.mute": "mute",
+  "mcphones.call.ft.speaker": "speaker",
+  "mcphones.call.ft.camera": "camera",
+  "mcphones.call.ft.flip": "flip",
+  "mcphones.call.ft.message": "message",
+  "mcphones.call.ft.end": "end",
+  "mcphones.call.ended_title": "Call Ended"
 }

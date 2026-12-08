@@ -341,6 +341,11 @@ public class MergePage extends Page {
     }
 
     @Override
+    protected boolean usesMoveKeys() {
+        return true;
+    }
+
+    @Override
     protected boolean key(int key, int scan, int mods) {
         int dir = switch (key) {
             case 65, 263 -> 0;

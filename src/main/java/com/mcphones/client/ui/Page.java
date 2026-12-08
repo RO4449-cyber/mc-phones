@@ -51,6 +51,11 @@ public abstract class Page {
         return false;
     }
 
+    /** Pages that use WASD themselves (games) stop you walking while they're open. */
+    protected boolean usesMoveKeys() {
+        return false;
+    }
+
     protected abstract void render(GuiGraphics var1, int var2, int var3, float var4);
 
     protected boolean scrolled(double mx, double my, double delta) {

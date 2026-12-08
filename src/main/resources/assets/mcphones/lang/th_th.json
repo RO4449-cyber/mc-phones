@@ -676,5 +676,14 @@
   "mcphones.cc.hint": "ปัดขึ้นหรือกด Esc เพื่อปิด",
   "key.mcphones.hangup": "วางสาย",
   "key.mcphones.mute": "ปิด/เปิดไมค์ในสาย",
-  "mcphones.facetime.hint": "%s ปิดไมค์ · %s วางสาย · %s เปิดโทรศัพท์"
+  "mcphones.facetime.hint": "%s ปิดไมค์ · %s วางสาย · %s เปิดโทรศัพท์",
+  "mcphones.wallpaper.cave": "ถ้ำเขียวชอุ่ม",
+  "mcphones.lock.hint": "คลิกเพื่อปลดล็อก",
+  "mcphones.call.ft.mute": "ปิดเสียง",
+  "mcphones.call.ft.speaker": "ลำโพง",
+  "mcphones.call.ft.camera": "กล้อง",
+  "mcphones.call.ft.flip": "สลับ",
+  "mcphones.call.ft.message": "ข้อความ",
+  "mcphones.call.ft.end": "วางสาย",
+  "mcphones.call.ended_title": "วางสายแล้ว"
 }

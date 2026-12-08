@@ -107,6 +107,16 @@ public class CallPage extends Page {
             Calls.State state = call.state();
             int cx = this.x + this.w / 2;
             boolean group = call.group() && state != Calls.State.RECORDING && state != Calls.State.ENDED;
+            if (state == Calls.State.ENDED && !call.group()) {
+                this.ended(g, call);
+                if (call.offersVoicemail()) {
+                    String number = call.number();
+                    this.button(g, cx, this.y + this.h - 26, 15, PhoneSkin.Button.VOICEMAIL, "mcphones.call.voicemail", this.w - 16,
+                        () -> PhoneClient.act(ActionPacket.Op.VM_START, number));
+                }
+                return;
+            }
+
             int info = group ? this.members(g, call, now) : this.person(g, call, state, now);
             Ui.center(g, this.status(call), cx, info, state == Calls.State.ENDED ? skin.callBad() : skin.callDim());
             Component warning = this.warning(call);
@@ -160,6 +170,41 @@ public class CallPage extends Page {
                 this.menu(g, call);
             }
         }
+    }
+
+    private void ended(GuiGraphics g, PhoneClient.CallView call) {
+        PhoneSkin skin = this.skin();
+        int cx = this.x + this.w / 2;
+        String name = call.title() != null ? call.title() : PhoneClient.name(call.number(), call.label());
+        Component title = Ui.bold(Ui.clip(name, this.w - 12));
+        if (this.font.width(title) * 3 / 2 <= this.w - 12) {
+            g.pose().pushMatrix();
+            g.pose().translate((float)cx, (float)(this.y + 8));
+            g.pose().scale(1.5F, 1.5F);
+            g.drawString(this.font, title, -this.font.width(title) / 2, 0, skin.callText(), false);
+            g.pose().popMatrix();
+        } else {
+            Ui.center(g, title, cx, this.y + 8, skin.callText());
+        }
+
+        small(g, this.tr("mcphones.call.ended_title"), cx, this.y + 23, this.w - 12, skin.callDim());
+        int size = Math.round(Math.min(this.w * 0.42F, this.h * 0.3F));
+        int ay = this.y + Math.round(this.h * 0.36F);
+        Ui.round(g, cx - size / 2.0F - 1, ay - 1, cx + size / 2.0F + 1, ay + size + 1, 4.0F, 0x33FFFFFF);
+        skin.threadAvatar(g, call.number(), call.id(), call.number().isEmpty() && call.label() == null ? "" : name,
+            cx - size / 2, ay, size, skin.callBackgroundAt(this.y - 13, this.h + 23, ay + size / 2));
+    }
+
+    /** Small lowercase label, like the ones under FaceTime buttons. */
+    private void small(GuiGraphics g, Component text, float cx, float top, int room, int color) {
+        float scale = 0.75F;
+        int width = this.font.width(text);
+        float s = width * scale > room ? Math.max(0.45F, room / (float)Math.max(1, width)) : scale;
+        g.pose().pushMatrix();
+        g.pose().translate(cx, top);
+        g.pose().scale(s, s);
+        g.drawString(this.font, text, -width / 2, 0, color, false);
+        g.pose().popMatrix();
     }
 
     private void answer(GuiGraphics g, int by, long now) {
@@ -233,8 +278,10 @@ public class CallPage extends Page {
             top += 38;
         }
 
-        this.fit(g, title, cx, top, this.w - 16, -1, true);
-        this.fit(g, status, cx, top + 11, this.w - 16, -855638017, true);
+        int room = other != null && mine ? Math.round(this.w * 0.62F) : this.w - 16;
+        int tx = other != null && mine ? this.x + 4 + room / 2 : cx;
+        this.fit(g, title, tx, top, room, -1, true);
+        small(g, status, tx, top + 11, room, -855638017);
         if (other != null && call.talking(other.slot())) {
             skin.soundBars(g, cx + this.font.width(title) / 2.0F + 4.0F, top + 4, now, -13577896);
         }
@@ -244,10 +291,10 @@ public class CallPage extends Page {
         }
 
         if (other != null && mine) {
-            int pw = Math.round(this.w * 0.3F);
-            int ph = Math.round(pw * 1.34F);
-            int px = this.x + this.w - pw - 6;
-            int py = this.y + this.h - 104 - ph;
+            int pw = Math.round(this.w * 0.28F);
+            int ph = Math.round(pw * 1.5F);
+            int px = this.x + this.w - pw - 5;
+            int py = this.y + 4;
             boolean hot = this.phone.hit(px, py, px + pw, py + ph, () -> this.swapped = !this.swapped);
             Ui.round(g, px - 1, py - 1, px + pw + 1, py + ph + 1, 7.0F, hot ? -855638017 : 1728053247);
             if (this.swapped) {
@@ -344,47 +391,42 @@ public class CallPage extends Page {
         PhoneSkin skin = this.skin();
         boolean live = state == Calls.State.LIVE;
         int cx = this.x + this.w / 2;
-        int row = this.y + this.h - 58;
+        int row = this.y + this.h - 62;
         boolean mine = Video.on();
         int mic = Math.max(0, Math.min(2, call.mic()));
         int out = Math.max(0, Math.min(2, call.out()));
-        int count = live ? 5 : 3;
-        float gap = Math.min(34.0F, (float)(this.w - 16) / count);
+        boolean chat = !call.number().isEmpty();
+        int count = live ? (chat ? 5 : 4) : 3;
+        float gap = Math.min(30.0F, (float)(this.w - 10) / count);
         float left = cx - gap * (count - 1) / 2.0F;
+        float r = Math.min(10.0F, gap / 2.0F - 1.5F);
+        int at = 0;
         if (live && mic != 1 && call.talking(call.slot())) {
-            skin.speakingRing(g, left + gap * 2.0F, row, 11.0F, now);
+            skin.speakingRing(g, left, row, r, now);
         }
 
-        this.videoOption(g, left, row, mine ? Glyphs.VIDEO : Glyphs.VIDEO_OFF, !mine, "mcphones.call.camera", gap, Video::toggle);
-        this.videoOption(g, left + gap, row, Glyphs.FLIP, false, "mcphones.call.flip", gap, Video::flip);
-        this.videoOption(
-            g,
-            left + gap * 2.0F,
-            row,
-            MIC[mic],
-            mic == 1,
-            "mcphones.call.mic." + MIC_KEYS[mic],
-            gap,
-            () -> PhoneClient.act(ActionPacket.Op.MIC, String.valueOf(call.mic() == 1 ? 0 : 1))
-        );
+        this.videoOption(g, left + gap * at++, row, r, mic == 1 ? Glyphs.MIC_OFF : Glyphs.MIC, mic == 1, "mcphones.call.ft.mute", gap,
+            () -> PhoneClient.act(ActionPacket.Op.MIC, String.valueOf(call.mic() == 1 ? 0 : 1)));
         if (live) {
-            this.videoOption(g, left + gap * 3.0F, row, OUT[out], out != 0, "mcphones.call.out." + OUT_KEYS[out], gap, () -> this.menu = 2);
-            this.videoOption(g, left + gap * 4.0F, row, Glyphs.SMILE, this.tray, "mcphones.call.react", gap, () -> this.tray = !this.tray);
+            this.videoOption(g, left + gap * at++, row, r, OUT[out], out != 0, "mcphones.call.ft.speaker", gap, () -> this.menu = 2);
+        }
+        this.videoOption(g, left + gap * at++, row, r, mine ? Glyphs.CAMERA : Glyphs.VIDEO_OFF, !mine, "mcphones.call.ft.camera", gap, Video::toggle);
+        this.videoOption(g, left + gap * at++, row, r, Glyphs.FLIP, false, "mcphones.call.ft.flip", gap, Video::flip);
+        if (live && chat) {
+            String number = call.number();
+            this.videoOption(g, left + gap * at, row, r, Glyphs.CHAT, false, "mcphones.call.ft.message", gap,
+                () -> this.phone.push(new ChatPage(this.phone, number)));
         }
 
-        this.button(g, cx, this.y + this.h - 22, 13, PhoneSkin.Button.END, null, () -> PhoneClient.act(ActionPacket.Op.HANG_UP));
+        int ey = this.y + this.h - 24;
+        this.button(g, cx, ey, 12, PhoneSkin.Button.END, null, () -> PhoneClient.act(ActionPacket.Op.HANG_UP));
+        small(g, this.tr("mcphones.call.ft.end"), cx, ey + 14, this.w, 0xE6FFFFFF);
     }
 
-    private void videoOption(GuiGraphics g, float cx, float cy, Glyph glyph, boolean lit, String key, float room, Runnable run) {
-        boolean hot = this.phone.hit(Math.round(cx - 11.0F), Math.round(cy - 11.0F), Math.round(cx + 11.0F), Math.round(cy + 11.0F), run);
-        this.skin().videoButton(g, cx, cy, 11.0F, glyph, lit, hot);
-        if (hot) {
-            Component label = this.tr(key, new Object[0]);
-            int lw = Math.min(this.w - 8, this.font.width(label) + 10);
-            float lx = Math.max((float)(this.x + 4), Math.min((float)(this.x + this.w - 4 - lw), cx - lw / 2.0F));
-            Ui.round(g, lx, cy - 27.0F, lx + lw, cy - 15.0F, 6.0F, -652929767);
-            this.fit(g, label, lx + lw / 2.0F, cy - 25.0F, lw - 6, -1, false);
-        }
+    private void videoOption(GuiGraphics g, float cx, float cy, float r, Glyph glyph, boolean lit, String key, float room, Runnable run) {
+        boolean hot = this.phone.hit(Math.round(cx - r), Math.round(cy - r), Math.round(cx + r), Math.round(cy + r), run);
+        this.skin().videoButton(g, cx, cy, r, glyph, lit, hot);
+        small(g, this.tr(key), cx, cy + r + 3.0F, Math.round(room) - 1, 0xE6FFFFFF);
     }
 
     private void tray(GuiGraphics g) {
