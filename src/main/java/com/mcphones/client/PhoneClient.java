@@ -151,6 +151,35 @@ public final class PhoneClient {
         return bukkit.contains("mcphones:phone") || bukkit.contains("isaacphone:phone");
     }
 
+    /** True on a Paper/Spigot (non-Fabric) server, where the mod's own items don't exist. */
+    public static boolean pluginServer() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.hasSingleplayerServer() || mc.getConnection() == null) {
+            return false;
+        }
+        String brand = mc.getConnection().serverBrand();
+        return brand == null || !brand.toLowerCase(java.util.Locale.ROOT).contains("fabric");
+    }
+
+    /** The mod's phone item, swapped for the plugin's phone (a tagged clock) when the server is Paper. */
+    public static ItemStack forServer(ItemStack stack) {
+        if (stack.isEmpty() || !pluginServer()
+            || !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(com.mcphones.MCPhones.id("x").getNamespace())) {
+            return stack;
+        }
+        ItemStack phone = new ItemStack(net.minecraft.world.item.Items.CLOCK);
+        phone.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Phone")
+            .withStyle(s -> s.withItalic(false).withColor(net.minecraft.ChatFormatting.WHITE)));
+        phone.set(DataComponents.ITEM_MODEL, com.mcphones.MCPhones.id("phone"));
+        phone.set(DataComponents.MAX_STACK_SIZE, 1);
+        CompoundTag bukkit = new CompoundTag();
+        bukkit.putByte("mcphones:phone", (byte)1);
+        CompoundTag tag = new CompoundTag();
+        tag.put("PublicBukkitValues", bukkit);
+        phone.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return phone;
+    }
+
     public static boolean hasPhone() {
         Minecraft mc = Minecraft.getInstance();
         if (!needPhone) {
